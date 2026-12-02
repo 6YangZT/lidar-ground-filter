@@ -83,37 +83,89 @@ Axelsson 算法的简化实现：
 
 ## 快速开始
 
+### 1. 克隆仓库
+
 ```bash
+# 已配置 SSH 密钥（推荐，推送免密）
 git clone git@github.com:6YangZT/lidar-ground-filter.git
-cd lidar-ground-filter
+
+# 没有配 SSH 密钥时，改用 HTTPS
+git clone https://github.com/6YangZT/lidar-ground-filter.git
+```
+
+### 2. 准备运行环境
+
+**这一步最容易踩坑**：机器上通常有多个 Python，直接敲 `python` 很可能命中的是没装依赖的那个，于是报：
+
+```
+ModuleNotFoundError: No module named 'open3d'
+```
+
+注意报错发生在 `import` 阶段，跟数据是否准备好无关。请按下面两条路径之一操作。
+
+#### 路径 A：机器上已有配好的 conda 环境
+
+直接用项目自带的 `run.bat`。它内部写死了解释器绝对路径，绕过 PATH，不需要先 `conda activate`：
+
+```bat
+rem cmd 或资源管理器双击
+run.bat scripts\evaluate.py
+```
+
+```bash
+# Git Bash
+./run.bat scripts/evaluate.py
+```
+
+换机器时只需改 `run.bat` 里的这一行：
+
+```bat
+"D:\Miniconda3\envs\lidar_project\python.exe" %*
+```
+
+#### 路径 B：全新机器，从零建环境
+
+```bash
+conda create -n lidar_project python=3.11 -y
+conda activate lidar_project
 pip install -r requirements.txt
 ```
 
-数据目录 `data/` 未纳入版本库（体积大且可重新生成），需要自行准备 PCD 放到 `data/pcd/`，或从 ROS bag 转换：
+装完之后**必须在这个已激活的环境里执行脚本**；关掉终端再打开需要重新 `conda activate`。
+
+本仓库在 **Python 3.14** 下验证通过。如果 `pip install open3d` 提示找不到匹配的轮子，把上面的 `python=3.11` 换成 `python=3.12` 再试——open3d 的预编译轮子对刚发布的 Python 版本往往滞后。
+
+不确定当前 `python` 指向哪里时：
+
+```bash
+which python     # Git Bash
+where python     # cmd / PowerShell
+```
+
+### 3. 准备数据
+
+`data/` 未纳入版本库（体积大且可由脚本重新生成），需要自行准备 PCD 放进 `data/pcd/`，或从 ROS bag 转换：
 
 ```bash
 python scripts/bag_to_pcd.py --help
 ```
 
-走一遍完整流程：
+### 4. 跑通一次
+
+下面用 `python` 形式书写。若走路径 A，把 `python` 换成 `./run.bat` 即可（例如 `./run.bat scripts/evaluate.py`）。
 
 ```bash
-# 1. 预处理：裁剪 + 去飞点 + 体素降采样
+# ① 预处理：裁剪 + 去飞点 + 体素降采样
 python scripts/preprocess.py --frame 0 --save
 
-# 2. 单帧对比：终端指标表 + 六宫格对比图
+# ② 单帧对比：终端指标表 + 六宫格对比图
 python scripts/evaluate.py
 
-# 3. 批量跑完全部帧，输出 CSV 与汇总图
-python scripts/batch_run.py
+# ③ 批量跑（先用 --limit 20 验证流程，再跑全量）
+python scripts/batch_run.py --limit 20
 ```
 
-Windows 下可用 `run.bat` 包装，它会调用配置好的 conda 环境：
-
-```bat
-run.bat scripts\evaluate.py
-run.bat scripts\batch_run.py --limit 20
-```
+三步有先后依赖：① 会生成 `data/clean/frame_0000_clean.pcd`，②③ 都读它，顺序不能颠倒。
 
 ## 目录结构
 
@@ -147,6 +199,8 @@ L-project/
 改用统计滤波（`remove_statistical_outlier`）在本数据上会稳定删掉近处约 46% 的有效点——雷达近密远疏，统计法会把密集区误判为异常。
 
 ## 各脚本独立用法
+
+同样以 `python` 书写；Windows 下走路径 A 时改用 `./run.bat scripts\xxx.py`。
 
 ```bash
 # 预处理
