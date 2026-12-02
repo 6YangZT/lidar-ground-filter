@@ -1,0 +1,40 @@
+# ===== 数据与处理结果（体积大，且可由脚本重新生成）=====
+# 包含 pcd/ raw/ clean/ output/ preview/ result/ 及 timestamps.csv
+data/
+
+# ===== 点云与雷达原始数据（防止散落在别处被误提交）=====
+*.pcd
+*.ply
+*.bag
+*.bag2
+*.db3
+*.mcap
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.ipynb_checkpoints/
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+ENV/
+
+# ===== IDE / 编辑器配置 =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== 系统文件 =====
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ===== 日志与临时文件 =====
+*.log
+*.tmp
+*.bak
