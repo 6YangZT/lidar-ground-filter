@@ -1,0 +1,14 @@
+# 运行环境：Python 3.14（在 conda 环境 lidar_project 下验证通过）
+# 安装：pip install -r requirements.txt
+
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+open3d==0.20.0
+matplotlib==3.11.2
+
+# 仅 Gradio 前端（app.py）需要
+gradio==6.32.0
+
+# 仅 ROS bag 转 PCD（bag_to_pcd.py）需要
+rosbags==0.11.10
